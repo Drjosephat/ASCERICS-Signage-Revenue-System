@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ascerics Executive Revenue & Agent Analytics Portal</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --navy: #1B365D;
+            --navy-dark: #102442;
+            --bg: #f1f5f9;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: #0f172a;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+            color: white;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        header small {
+            color: #cbd5e1;
+            font-size: 12px;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .nav-tabs {
+            background: white;
+            padding: 0 32px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: #475569;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 14px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            color: var(--navy);
+            border-bottom-color: var(--navy);
+        }
+
+        .container {
+            padding: 24px 32px;
+            max-width: 1440px;
+            margin: auto;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+            border-top: 4px solid var(--navy);
+        }
+
+        .card.paid {
+            border-top-color: #16a34a;
+        }
+
+        .card.pending {
+            border-top-color: #eab308;
+        }
+
+        .card.overdue {
+            border-top-color: #dc2626;
+        }
+
+        .card h3 {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .panel-box {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+            margin-bottom: 22px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        select,
+        input {
+            padding: 10px 14px;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: var(--navy);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13.5px;
+        }
+
+        .btn:hover {
+            background: var(--navy-dark);
+        }
+
+        .btn-green {
+            background: #16a34a;
+        }
+
+        .btn-amber {
+            background: #d97706;
+            padding: 6px 11px;
+            font-size: 12px;
+        }
+
+        .btn-blue {
+            background: #2563eb;
+            padding: 6px 11px;
+            font-size: 12px;
+        }
+
+        .btn-red {
+            background: #dc2626;
+            padding: 6px 11px;
+            font-size: 12px;
+        }
+
+        #map {
+            height: 370px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            border: 1px solid #cbd5e1;
+            z-index: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+            margin-bottom: 22px;
+        }
+
+        th,
+        td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13.5px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11.5px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .PAID {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .PENDING_7_DAYS {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .OVERDUE {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .REMOVED_ENFORCED {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        a.pdf-btn {
+            background: #2563eb;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        #login-overlay,
+        #enforce-modal,
+        #tausi-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.88);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        #enforce-modal,
+        #tausi-modal {
+            display: none;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 370px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .modal-box h2 {
+            margin: 0 0 8px;
+            color: var(--navy);
+            font-size: 20px;
+        }
+
+        .modal-box input,
+        .modal-box textarea {
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+
+        .progress-bg {
+            width: 100%;
+            background: #e2e8f0;
+            height: 9px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #16a34a;
+            border-radius: 6px;
+        }
+
+        .trend-bar-wrap {
+            display: flex;
+            align-items: flex-end;
+            gap: 14px;
+            height: 170px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .trend-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100%;
+        }
+
+        .trend-bar {
+            width: 42px;
+            background: linear-gradient(180deg, #0284c7, #1B365D);
+            border-radius: 6px 6px 0 0;
+            transition: height 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="login-overlay">
+        <form class="modal-box" onsubmit="handleLogin(event)">
+            <h2>Ascerics Executive Portal</h2>
+            <p style="margin:0 0 18px; color:#64748b; font-size:13px;">Sign in with Supervisor or Enforcement
+                credentials</p>
+            <input type="text" id="login-code" placeholder="Staff Code (e.g. SUP-01)" required />
+            <input type="password" id="login-pass" placeholder="Password" required />
+            <button type="submit" class="btn" style="width:100%; padding:12px;">Sign In to Portal</button>
+            <div style="margin-top:14px; text-align:center;">
+                <a href="/" style="color:#475569; font-size:13px; text-decoration:none; font-weight:600;">&larr; Back to
+                    Portal Selection</a>
+            </div>
+            <p id="login-err" style="color:#dc2626; font-size:13px; margin-top:10px;"></p>
+        </form>
+    </div>
+
+    <!-- TAUSI Control Number & Payment Reconciliation Modal -->
+    <div id="tausi-modal">
+        <form class="modal-box" onsubmit="submitTausiControl(event)">
+            <h2>Log TAUSI Control Number</h2>
+            <p id="tausi-biz" style="margin:0 0 14px; color:#475569; font-size:13px; font-weight:600;"></p>
+            <input type="hidden" id="tausi-id" />
+            <label style="font-size:12px; font-weight:600;">TAUSI Control Number (99108...)</label>
+            <input type="text" id="tausi-number" placeholder="Enter Control Number from TAUSI" required />
+            <label style="font-size:13px; display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+                <input type="checkbox" id="tausi-paid" style="width:auto; margin:0;" /> Customer has completed TAUSI
+                payment (Mark PAID)
+            </label>
+            <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn btn-green" style="flex:1; padding:11px;">Save TAUSI Record</button>
+                <button type="button" class="btn" style="flex:1; background:#64748b;"
+                    onclick="closeTausiModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="enforce-modal">
+        <form class="modal-box" onsubmit="submitEnforcement(event)">
+            <h2>Log Physical Takedown</h2>
+            <p id="enforce-biz" style="margin:0 0 14px; color:#475569; font-size:13px; font-weight:600;"></p>
+            <input type="hidden" id="enforce-id" />
+            <label style="font-size:12px; font-weight:600;">Removal / Compliance Notes</label>
+            <textarea id="enforce-notes" rows="3" placeholder="e.g. Unpaid after 7-day notice; board dismantled."
+                required></textarea>
+            <label style="font-size:12px; font-weight:600;">Photo Proof of Dismantled Sign</label>
+            <input type="file" id="enforce-photo" accept="image/*" capture="environment" required />
+            <div style="display:flex; gap:10px; margin-top:8px;">
+                <button type="submit" class="btn btn-red" style="flex:1; padding:11px;">Confirm Removal</button>
+                <button type="button" class="btn" style="flex:1; background:#64748b;"
+                    onclick="closeEnforceModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <header>
+        <div>
+            <h1>Ascerics Revenue & GIS Command Center</h1>
+            <small>Halmashauri ya Jiji Arusha • Official Launch Cycle: January 2027</small>
+        </div>
+        <div>
+            <span id="user-badge" style="margin-right:16px; font-size:13.5px; font-weight:600;"></span>
+            <button class="btn btn-red" onclick="logout()">Sign Out</button>
+        </div>
+    </header>
+
+    <div class="nav-tabs" id="admin-nav-tabs">
+        <button class="tab-btn active" id="btn-tab-gis" onclick="switchTab('gis-tab', this)">Live GIS Map &
+            Notices</button>
+        <button class="tab-btn" id="tab-analytics" onclick="switchTab('analytics-tab', this)">Agent Performance &
+            Growth</button>
+        <button class="tab-btn" id="tab-tariffs" onclick="switchTab('tariff-tab', this)">Tariff Rate Management</button>
+        <button class="tab-btn" id="tab-users" onclick="switchTab('users-tab', this)">Field Agents & Staff</button>
+    </div>
+    <div class="container">
+        <!-- TAB 1: LIVE GIS MAP & CONSOLIDATED NOTICES -->
+        <div id="gis-tab" class="tab-panel active">
+            <div class="stats">
+                <div class="card">
+                    <h3>Total Demand Notices</h3>
+                    <p id="stat-total">0</p>
+                </div>
+                <div class="card paid" id="card-revenue">
+                    <h3>Collected via TAUSI (TZS)</h3>
+                    <p id="stat-paid">0</p>
+                </div>
+                <div class="card pending">
+                    <h3>Pending 7-Day Notices</h3>
+                    <p id="stat-pending">0</p>
+                </div>
+                <div class="card overdue">
+                    <h3>Overdue / Enforcement</h3>
+                    <p id="stat-overdue">0</p>
+                </div>
+            </div>
+
+            <div class="filters">
+                <input type="text" id="region-filter" placeholder="Filter by Region (e.g. Arusha)" />
+                <input type="text" id="agent-filter" placeholder="Filter by Agent Code (e.g. AGT-ARUSHA-01)" />
+                <select id="status-filter">
+                    <option value="">All Payment Statuses</option>
+                    <option value="PENDING_7_DAYS">Pending (7-Day Notice)</option>
+                    <option value="PAID">Paid (TAUSI Confirmed)</option>
+                    <option value="OVERDUE">Overdue (Enforcement)</option>
+                    <option value="REMOVED_ENFORCED">Removed / Enforced</option>
+                </select>
+                <button class="btn" onclick="loadData()">Refresh Data</button>
+                <button class="btn btn-green" id="btn-export-csv" onclick="exportCsv()">Export Revenue CSV</button>
+            </div>
+
+            <div id="map"></div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ref No. & Company</th>
+                        <th>Agent & Items</th>
+                        <th>Locations / Plates</th>
+                        <th>Total Payable (TZS)</th>
+                        <th>TAUSI Control No.</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="records-table"></tbody>
+            </table>
+        </div>
+
+        <!-- TAB 2: AGENT PERFORMANCE & COMPANY GROWTH ANALYTICS -->
+        <div id="analytics-tab" class="tab-panel">
+            <div class="stats">
+                <div class="card">
+                    <h3>Active Field Agents</h3>
+                    <p id="an-active-agents">0</p>
+                </div>
+                <div class="card">
+                    <h3>Total Mabango & Vehicles</h3>
+                    <p id="an-total-assets">0</p>
+                </div>
+                <div class="card paid">
+                    <h3>Total Billed Pipeline (TZS)</h3>
+                    <p id="an-total-billed">0</p>
+                </div>
+                <div class="card pending">
+                    <h3>TAUSI Collection Rate</h3>
+                    <p id="an-collection-rate">0%</p>
+                </div>
+            </div>
+
+            <div class="panel-box">
+                <h3 style="margin-top:0; color:var(--navy);">Monthly Billing & Growth Trend (2026 Pilot → January 2027
+                    Official Rollout)</h3>
+                <div id="trend-chart" class="trend-bar-wrap"></div>
+            </div>
+
+            <div class="panel-box">
+                <h3 style="margin-top:0; color:var(--navy);">Field Agent Effort & Productivity Leaderboard</h3>
+                <p style="font-size:13px; color:#64748b; margin-top:-6px;">Click <b>Inspect Agent Work</b> on any row to
+                    view every demand notice and poster captured by that agent.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Agent Code & Name</th>
+                            <th>Region</th>
+                            <th>Notices Issued</th>
+                            <th>Mabango / Vehicles</th>
+                            <th>Total Billed (TZS)</th>
+                            <th>Collected via TAUSI</th>
+                            <th>Collection Efficiency</th>
+                            <th>Inspect Work</th>
+                        </tr>
+                    </thead>
+                    <tbody id="analytics-agents-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 3: TARIFF RATE MANAGEMENT -->
+        <div id="tariff-tab" class="tab-panel">
+            <div class="panel-box">
+                <h3 style="margin-top:0; color:var(--navy);">Add or Update Regional Tax Tariff (TZS / Sq.Ft)</h3>
+                <form class="form-grid" onsubmit="saveTariff(event)">
+                    <div><label>Region</label><br /><input type="text" id="t-region" value="Arusha" required
+                            style="width:100%; box-sizing:border-box;" /></div>
+                    <div><label>Tariff Zone</label><br />
+                        <select id="t-zone" style="width:100%;">
+                            <option value="CBD / City Center">CBD / City Center</option>
+                            <option value="Peri-Urban">Peri-Urban</option>
+                        </select>
+                    </div>
+                    <div><label>Signage Category</label><br />
+                        <select id="t-type" style="width:100%;">
+                            <option value="NILL">NILL - Unlit (7,000 TZS/sq.ft)</option>
+                            <option value="ILL">ILL - Illuminated (10,000 TZS/sq.ft)</option>
+                        </select>
+                    </div>
+                    <div><label>Rate per Sq.Ft (TZS)</label><br /><input type="number" id="t-rate"
+                            placeholder="e.g. 7000" required style="width:100%; box-sizing:border-box;" /></div>
+                    <div><button type="submit" class="btn btn-green" style="width:100%;">Save Tariff Rate</button></div>
+                </form>
+                <p id="tariff-msg" style="font-weight:600; margin-top:10px;"></p>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Region</th>
+                        <th>Zone Name</th>
+                        <th>Signage Type</th>
+                        <th>Rate (TZS)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tariffs-table"></tbody>
+            </table>
+        </div>
+
+        <!-- TAB 4: FIELD AGENTS & STAFF -->
+        <div id="users-tab" class="tab-panel">
+            <div class="panel-box">
+                <h3 style="margin-top:0; color:var(--navy);">Register New Field Agent or Enforcement Officer</h3>
+                <form class="form-grid" onsubmit="createUser(event)">
+                    <div><label>Staff / Agent Code</label><br /><input type="text" id="u-code"
+                            placeholder="e.g. AGT-ARUSHA-02" required style="width:100%; box-sizing:border-box;" />
+                    </div>
+                    <div><label>Full Name</label><br /><input type="text" id="u-name" placeholder="e.g. Neema Mollel"
+                            required style="width:100%; box-sizing:border-box;" /></div>
+                    <div><label>Phone Number</label><br /><input type="text" id="u-phone" placeholder="07XXXXXXXX"
+                            required style="width:100%; box-sizing:border-box;" /></div>
+                    <div><label>Role</label><br />
+                        <select id="u-role" style="width:100%;">
+                            <option value="FIELD_AGENT">Field Agent</option>
+                            <option value="ENFORCEMENT_OFFICER">Enforcement Officer</option>
+                            <option value="ADMIN_SUPERVISOR">Admin Supervisor</option>
+                        </select>
+                    </div>
+                    <div><label>Assigned Region</label><br /><input type="text" id="u-region" value="Arusha" required
+                            style="width:100%; box-sizing:border-box;" /></div>
+                    <div><label>Initial Password</label><br /><input type="password" id="u-pass"
+                            placeholder="Set password" required style="width:100%; box-sizing:border-box;" /></div>
+                    <div><button type="submit" class="btn btn-green" style="width:100%;">Create Account</button></div>
+                </form>
+                <p id="user-msg" style="font-weight:600; margin-top:10px;"></p>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Staff Code</th>
+                        <th>Full Name</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th>Assigned Region</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="users-table"></tbody>
+            </table>
+        </div>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let currentRecords = [];
+        const map = L.map('map').setView([-3.3869, 36.6830], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+        let markersLayer = L.layerGroup().addTo(map);
+
+        function authHeaders() {
+            return { 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') };
+        }
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+            document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+            if (tabId === 'gis-tab') { setTimeout(function () { map.invalidateSize(); }, 150); loadData(); }
+            if (tabId === 'analytics-tab') loadAgentAnalytics();
+            if (tabId === 'tariff-tab') loadTariffs();
+            if (tabId === 'users-tab') loadUsers();
+        }
+
+        function inspectAgentRecords(agentCode) {
+            document.getElementById('agent-filter').value = agentCode;
+            switchTab('gis-tab', document.getElementById('btn-tab-gis'));
+        }
+
+        function checkAuth() {
+            const token = localStorage.getItem('auth_token');
+            const user = JSON.parse(localStorage.getItem('auth_user') || '{}');
+            if (token) {
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('user-badge').innerText = (user.full_name || '') + ' • ' + (user.role || '');
+
+                if (user.role === 'ENFORCEMENT_OFFICER') {
+                    const navTabs = document.getElementById('admin-nav-tabs');
+                    if (navTabs) navTabs.style.display = 'none';
+                    const revCard = document.getElementById('card-revenue');
+                    if (revCard) revCard.style.display = 'none';
+                    const exportBtn = document.getElementById('btn-export-csv');
+                    if (exportBtn) exportBtn.style.display = 'none';
+                    document.getElementById('agent-filter').style.display = 'none';
+
+                    const regionInput = document.getElementById('region-filter');
+                    regionInput.value = user.region || '';
+                    regionInput.readOnly = true;
+                    document.getElementById('status-filter').value = 'OVERDUE';
+                    document.querySelector('header h1').innerText = 'ASCERICS Field Enforcement Portal';
+                }
+                loadData();
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('agent_code', document.getElementById('login-code').value.trim());
+            formData.append('password', document.getElementById('login-pass').value);
+
+            const res = await fetch('/api/v1/auth/login', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (!res.ok) {
+                document.getElementById('login-err').innerText = data.detail || 'Invalid credentials';
+                return;
+            }
+            localStorage.setItem('auth_token', data.access_token);
+            localStorage.setItem('auth_user', JSON.stringify(data.user));
+            checkAuth();
+        }
+
+        function logout() {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('auth_user');
+            location.reload();
+        }
+
+        async function loadData() {
+            const region = document.getElementById('region-filter').value.trim();
+            const agentId = document.getElementById('agent-filter').value.trim();
+            const status = document.getElementById('status-filter').value;
+            const params = new URLSearchParams();
+            if (region) params.append('region', region);
+            if (agentId) params.append('agent_id', agentId);
+            if (status) params.append('status', status);
+
+            const res = await fetch('/api/v1/signage/list?' + params.toString(), { headers: authHeaders() });
+            if (res.status === 401 || res.status === 403) { logout(); return; }
+
+            const records = await res.json();
+            currentRecords = records;
+            markersLayer.clearLayers();
+            let rowsHtml = '';
+            let paidSum = 0, pendingCount = 0, overdueCount = 0;
+            const bounds = [];
+
+            for (let i = 0; i < records.length; i++) {
+                const r = records[i];
+                const tax = parseFloat(r.total_tax_tzs || 0);
+                if (r.invoice_status === 'PAID') paidSum += tax;
+                if (r.invoice_status === 'PENDING_7_DAYS') pendingCount++;
+                if (r.invoice_status === 'OVERDUE') overdueCount++;
+
+                const pinColor = r.invoice_status === 'PAID' ? 'green' : (r.invoice_status === 'OVERDUE' ? 'red' : 'orange');
+                const marker = L.circleMarker([r.latitude, r.longitude], {
+                    radius: 9, fillColor: pinColor, color: '#000', weight: 1, fillOpacity: 0.85
+                }).bindPopup('<b>' + r.business_name + '</b> (' + r.reference_number + ')<br/>Items: ' + r.item_count + ' • Total: ' + tax.toLocaleString() + ' TZS<br/>TAUSI: ' + r.control_number);
+                markersLayer.addLayer(marker);
+                bounds.push([r.latitude, r.longitude]);
+
+                const safeRef = r.reference_number.replace(/\//g, '_');
+                const safeBiz = r.business_name.replace(/'/g, "\\'");
+                const mapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + r.latitude + ',' + r.longitude;
+                const navBtn = '<a class="pdf-btn" style="background:#0f766e; margin-left:4px;" href="' + mapsUrl + '" target="_blank">Navigate</a>';
+                const tausiBtn = '<button class="btn btn-amber" style="margin-left:4px;" onclick="openTausiModal(\'' + r.id + '\', \'' + safeBiz + '\', \'' + r.control_number + '\')">TAUSI</button>';
+                const enforceBtn = (r.invoice_status !== 'PAID' && r.invoice_status !== 'REMOVED_ENFORCED')
+                    ? '<button class="btn btn-red" style="margin-left:4px;" onclick="openEnforceModal(\'' + r.id + '\', \'' + safeBiz + '\')">Takedown</button>'
+                    : '';
+
+                rowsHtml += '<tr>' +
+                    '<td><strong>' + r.reference_number + '</strong><br/>' + r.business_name + '<br/><small>' + r.phone_number + '</small></td>' +
+                    '<td><strong>' + r.agent_id + '</strong><br/><small>' + r.item_count + ' bango/gari</small></td>' +
+                    '<td>' + r.region + '<br/><small>' + (r.ward_street || '') + '</small></td>' +
+                    '<td><strong>' + tax.toLocaleString() + '</strong></td>' +
+                    '<td>' + r.control_number + '</td>' +
+                    '<td><span class="badge ' + r.invoice_status + '">' + r.invoice_status + '</span></td>' +
+                    '<td><a class="pdf-btn" href="/static/notices/Demand_Notice_' + safeRef + '.pdf" target="_blank">PDF</a>' + tausiBtn + navBtn + enforceBtn + '</td>' +
+                    '</tr>';
+            }
+
+            document.getElementById('records-table').innerHTML = rowsHtml;
+            if (bounds.length > 0) map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+
+            document.getElementById('stat-total').innerText = records.length;
+            document.getElementById('stat-paid').innerText = paidSum.toLocaleString();
+            document.getElementById('stat-pending').innerText = pendingCount;
+            document.getElementById('stat-overdue').innerText = overdueCount;
+        }
+        async function loadAgentAnalytics() {
+            const res = await fetch('/api/v1/admin/agent-analytics', { headers: authHeaders() });
+            if (!res.ok) return;
+            const data = await res.json();
+            const agents = data.agents || [];
+            const trends = data.monthly_trends || [];
+
+            let activeCount = 0, totalAssets = 0, totalBilled = 0, totalCollected = 0;
+            let rowsHtml = '';
+
+            for (let i = 0; i < agents.length; i++) {
+                const a = agents[i];
+                if (a.is_active) activeCount++;
+                const assets = parseInt(a.total_assets_captured || 0);
+                const billed = parseFloat(a.total_billed_tzs || 0);
+                const paid = parseFloat(a.collected_tzs || 0);
+                totalAssets += assets;
+                totalBilled += billed;
+                totalCollected += paid;
+                const pct = billed > 0 ? Math.round((paid / billed) * 100) : 0;
+
+                rowsHtml += '<tr>' +
+                    '<td><strong>' + a.agent_code + '</strong><br/><small>' + a.full_name + '</small></td>' +
+                    '<td>' + a.assigned_region + '</td>' +
+                    '<td><strong>' + a.notices_issued + '</strong></td>' +
+                    '<td><strong>' + assets + '</strong> items</td>' +
+                    '<td><strong>' + billed.toLocaleString() + '</strong></td>' +
+                    '<td style="color:#166534;font-weight:bold;">' + paid.toLocaleString() + '</td>' +
+                    '<td>' + pct + '%<div class="progress-bg"><div class="progress-fill" style="width:' + pct + '%;"></div></div></td>' +
+                    '<td><button class="btn btn-blue" onclick="inspectAgentRecords(\'' + a.agent_code + '\')">Inspect Work</button></td>' +
+                    '</tr>';
+            }
+
+            document.getElementById('analytics-agents-table').innerHTML = rowsHtml || '<tr><td colspan="8">No field agents registered yet.</td></tr>';
+            document.getElementById('an-active-agents').innerText = activeCount;
+            document.getElementById('an-total-assets').innerText = totalAssets;
+            document.getElementById('an-total-billed').innerText = totalBilled.toLocaleString();
+            const overallPct = totalBilled > 0 ? Math.round((totalCollected / totalBilled) * 100) : 0;
+            document.getElementById('an-collection-rate').innerText = overallPct + '%';
+
+            const chartEl = document.getElementById('trend-chart');
+            if (trends.length === 0) {
+                chartEl.innerHTML = '<p style="color:#64748b;margin:auto;">Trend bars will populate automatically as notices are issued leading into January 2027.</p>';
+                return;
+            }
+            let maxVal = 1;
+            for (let i = 0; i < trends.length; i++) {
+                if (parseFloat(trends[i].billed_tzs) > maxVal) maxVal = parseFloat(trends[i].billed_tzs);
+            }
+            let barsHtml = '';
+            for (let i = 0; i < trends.length; i++) {
+                const t = trends[i];
+                const val = parseFloat(t.billed_tzs || 0);
+                const hPct = Math.max(12, Math.round((val / maxVal) * 100));
+                barsHtml += '<div class="trend-col">' +
+                    '<small style="font-size:11px;font-weight:bold;margin-bottom:4px;">' + (val / 1000).toFixed(0) + 'k</small>' +
+                    '<div class="trend-bar" style="height:' + hPct + '%;"></div>' +
+                    '<small style="margin-top:6px;font-weight:600;color:#334155;">' + t.month_label + '</small>' +
+                    '<small style="font-size:10.5px;color:#64748b;">' + t.notice_count + ' notices</small>' +
+                    '</div>';
+            }
+            chartEl.innerHTML = barsHtml;
+        }
+
+        function openTausiModal(id, bizName, currentCtrl) {
+            document.getElementById('tausi-id').value = id;
+            document.getElementById('tausi-biz').innerText = 'Taxpayer: ' + bizName;
+            document.getElementById('tausi-number').value = (currentCtrl && currentCtrl !== 'TAUSI-PENDING') ? currentCtrl : '';
+            document.getElementById('tausi-paid').checked = false;
+            document.getElementById('tausi-modal').style.display = 'flex';
+        }
+
+        function closeTausiModal() {
+            document.getElementById('tausi-modal').style.display = 'none';
+        }
+
+        async function submitTausiControl(e) {
+            e.preventDefault();
+            const id = document.getElementById('tausi-id').value;
+            const fd = new FormData();
+            fd.append('tausi_control_number', document.getElementById('tausi-number').value);
+            fd.append('mark_paid', document.getElementById('tausi-paid').checked ? 'true' : 'false');
+
+            const res = await fetch('/api/v1/notices/' + id + '/tausi-control', { method: 'POST', headers: authHeaders(), body: fd });
+            if (res.ok) {
+                closeTausiModal();
+                loadData();
+            } else {
+                alert('Failed to save TAUSI Control Number.');
+            }
+        }
+
+        function exportCsv() {
+            if (currentRecords.length === 0) { alert('No records to export.'); return; }
+            const headers = ['Ref Number', 'Company Name', 'Phone', 'Agent', 'Region', 'Locations/Plates', 'Item Count', 'Total Payable (TZS)', 'TAUSI Control Number', 'Status'];
+            const lines = [headers.join(',')];
+            for (let i = 0; i < currentRecords.length; i++) {
+                const r = currentRecords[i];
+                lines.push([
+                    r.reference_number, '"' + r.business_name + '"', '"' + r.phone_number + '"', r.agent_id,
+                    '"' + r.region + '"', '"' + (r.ward_street || '') + '"', r.item_count,
+                    r.total_tax_tzs, r.control_number, r.invoice_status
+                ].join(','));
+            }
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'ASCERICS_Revenue_Report_' + new Date().toISOString().slice(0, 10) + '.csv';
+            a.click();
+        }
+
+        function openEnforceModal(id, bizName) {
+            document.getElementById('enforce-id').value = id;
+            document.getElementById('enforce-biz').innerText = 'Taxpayer: ' + bizName;
+            document.getElementById('enforce-modal').style.display = 'flex';
+        }
+
+        function closeEnforceModal() {
+            document.getElementById('enforce-modal').style.display = 'none';
+        }
+
+        async function submitEnforcement(e) {
+            e.preventDefault();
+            const user = JSON.parse(localStorage.getItem('auth_user') || '{}');
+            const fd = new FormData();
+            fd.append('record_id', document.getElementById('enforce-id').value);
+            fd.append('officer_id', user.agent_code || 'SUP-01');
+            fd.append('removal_notes', document.getElementById('enforce-notes').value);
+            fd.append('evidence_photo', document.getElementById('enforce-photo').files[0]);
+
+            const res = await fetch('/api/v1/enforcement/mark-removed', { method: 'POST', headers: authHeaders(), body: fd });
+            if (res.ok) {
+                closeEnforceModal();
+                loadData();
+            } else {
+                alert('Failed to log enforcement takedown.');
+            }
+        }
+
+        async function loadTariffs() {
+            const res = await fetch('/api/v1/admin/tariffs', { headers: authHeaders() });
+            const rows = await res.json();
+            let html = '';
+            for (let i = 0; i < rows.length; i++) {
+                const t = rows[i];
+                html += '<tr>' +
+                    '<td><strong>' + t.region + '</strong></td>' +
+                    '<td>' + t.zone_name + '</td>' +
+                    '<td>' + t.sign_type + '</td>' +
+                    '<td><strong>' + parseFloat(t.rate_per_sqm_tzs).toLocaleString() + ' TZS</strong></td>' +
+                    '<td>' +
+                    '<button class="btn btn-blue" onclick="editTariff(\'' + t.region + '\', \'' + t.zone_name + '\', \'' + t.sign_type + '\', ' + t.rate_per_sqm_tzs + ')">Edit</button> ' +
+                    '<button class="btn btn-red" onclick="deleteTariff(\'' + t.id + '\')">Delete</button>' +
+                    '</td>' +
+                    '</tr>';
+            }
+            document.getElementById('tariffs-table').innerHTML = html;
+        }
+
+        function editTariff(region, zone, type, rate) {
+            document.getElementById('t-region').value = region;
+            document.getElementById('t-zone').value = zone;
+            document.getElementById('t-type').value = type;
+            document.getElementById('t-rate').value = rate;
+            document.getElementById('t-rate').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function deleteTariff(id) {
+            if (!confirm('Delete this tariff rate?')) return;
+            await fetch('/api/v1/admin/tariffs/' + id, { method: 'DELETE', headers: authHeaders() });
+            loadTariffs();
+        }
+
+        async function saveTariff(e) {
+            e.preventDefault();
+            const msgEl = document.getElementById('tariff-msg');
+            const fd = new FormData();
+            fd.append('region', document.getElementById('t-region').value);
+            fd.append('zone_name', document.getElementById('t-zone').value);
+            fd.append('sign_type', document.getElementById('t-type').value);
+            fd.append('rate_per_sqm_tzs', document.getElementById('t-rate').value);
+
+            const res = await fetch('/api/v1/admin/tariffs', { method: 'POST', headers: authHeaders(), body: fd });
+            if (res.ok) {
+                msgEl.style.color = '#16a34a';
+                msgEl.innerText = 'Tariff rate saved successfully!';
+                loadTariffs();
+            }
+        }
+
+        async function loadUsers() {
+            const res = await fetch('/api/v1/admin/users', { headers: authHeaders() });
+            const rows = await res.json();
+            let html = '';
+            for (let i = 0; i < rows.length; i++) {
+                const u = rows[i];
+                const statusBadge = u.is_active ? 'PAID' : 'OVERDUE';
+                const statusText = u.is_active ? 'Active' : 'Suspended';
+                const toggleLabel = u.is_active ? 'Suspend' : 'Activate';
+                html += '<tr>' +
+                    '<td><strong>' + u.agent_code + '</strong></td>' +
+                    '<td>' + u.full_name + '</td>' +
+                    '<td>' + u.phone_number + '</td>' +
+                    '<td><span class="badge PENDING_7_DAYS">' + u.role + '</span></td>' +
+                    '<td>' + u.assigned_region + '</td>' +
+                    '<td><span class="badge ' + statusBadge + '">' + statusText + '</span></td>' +
+                    '<td>' +
+                    '<button class="btn btn-amber" onclick="toggleUser(\'' + u.id + '\')">' + toggleLabel + '</button> ' +
+                    '<button class="btn btn-red" onclick="deleteUser(\'' + u.id + '\')">Delete</button>' +
+                    '</td>' +
+                    '</tr>';
+            }
+            document.getElementById('users-table').innerHTML = html;
+        }
+
+        async function toggleUser(id) {
+            await fetch('/api/v1/admin/users/' + id + '/toggle', { method: 'PATCH', headers: authHeaders() });
+            loadUsers();
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('Remove this staff account permanently?')) return;
+            await fetch('/api/v1/admin/users/' + id, { method: 'DELETE', headers: authHeaders() });
+            loadUsers();
+        }
+
+        async function createUser(e) {
+            e.preventDefault();
+            const msgEl = document.getElementById('user-msg');
+            const fd = new FormData();
+            fd.append('agent_code', document.getElementById('u-code').value);
+            fd.append('full_name', document.getElementById('u-name').value);
+            fd.append('phone_number', document.getElementById('u-phone').value);
+            fd.append('role', document.getElementById('u-role').value);
+            fd.append('assigned_region', document.getElementById('u-region').value);
+            fd.append('password', document.getElementById('u-pass').value);
+            const res = await fetch('/api/v1/auth/register-user', { method: 'POST', headers: authHeaders(), body: fd });
+            const data = await res.json();
+            if (res.ok) {
+                msgEl.style.color = '#16a34a';
+                msgEl.innerText = 'Staff account created successfully!';
+                e.target.reset();
+                loadUsers();
+            } else {
+                msgEl.style.color = '#dc2626';
+                msgEl.innerText = data.detail || 'Error creating user';
+            }
+        }
+        checkAuth();
+    </script>
+</body>
+
+</html>

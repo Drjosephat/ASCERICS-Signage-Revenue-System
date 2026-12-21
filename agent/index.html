@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>ASCERICS Field Agent Portal</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        header {
+            background: #102442;
+            color: white;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #cbd5e1;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 13.5px;
+            border: none;
+            background: none;
+            color: #64748b;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .tab.active {
+            color: #1B365D;
+            border-bottom-color: #1B365D;
+        }
+
+        .container {
+            padding: 14px;
+            max-width: 600px;
+            margin: auto;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            padding: 16px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #1B365D;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            margin: 9px 0 4px;
+            color: #334155;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14.5px;
+            box-sizing: border-box;
+        }
+
+        input[readonly] {
+            background: #e2e8f0;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+            color: white;
+        }
+
+        .btn-blue {
+            background: #0284c7;
+        }
+
+        .btn-amber {
+            background: #d97706;
+        }
+
+        .btn-green {
+            background: #16a34a;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .status.ok {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status.err {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        #canvas-wrap {
+            position: relative;
+            margin-top: 10px;
+            display: none;
+            text-align: center;
+        }
+
+        #photoCanvas {
+            width: 100%;
+            border-radius: 8px;
+            border: 2px solid #0284c7;
+            touch-action: manipulation;
+        }
+
+        .basket-item {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 14px;
+            border-radius: 8px;
+            border-left: 4px solid #1B365D;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        .stat-box h4 {
+            margin: 0;
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .stat-box p {
+            margin: 4px 0 0;
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        #login-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 16px;
+        }
+
+        .login-box {
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 340px;
+        }
+
+        .history-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #0284c7;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        }
+
+        .h-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .h-company {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .h-ref {
+            font-size: 12px;
+            font-weight: 600;
+            color: #0284c7;
+            margin-top: 2px;
+        }
+
+        .h-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #475569;
+            padding: 4px 0;
+            border-top: 1px dashed #e2e8f0;
+        }
+
+        .h-row strong {
+            color: #0f172a;
+        }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .b-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .b-paid {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .b-overdue {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .pdf-link {
+            display: inline-block;
+            margin-top: 10px;
+            width: 100%;
+            text-align: center;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="login-overlay">
+        <form class="login-box" onsubmit="handleLogin(event)">
+            <h2 style="margin:0 0 14px; color:#1B365D; text-align:center;">ASCERICS Agent Sign In</h2>
+            <input type="text" id="login-code" placeholder="Agent Code (e.g. AGT-ARUSHA-01)" required
+                style="margin-bottom:10px;" />
+            <input type="password" id="login-pass" placeholder="Password" required style="margin-bottom:10px;" />
+            <button type="submit" class="btn btn-blue">Sign In</button>
+            <p id="login-err" style="color:#dc2626; font-size:13px; text-align:center;"></p>
+        </form>
+    </div>
+    <header>
+        <div>
+            <h1 id="agent-header">ASCERICS Field Portal</h1>
+            <small style="color:#cbd5e1; font-size:11px;">Halmashauri ya Jiji Arusha • Revenue Collection</small>
+        </div>
+        <button class="btn-sm" style="background:#dc2626; color:white;" onclick="logout()">Logout</button>
+    </header>
+    <div class="tabs">
+        <button class="tab active" onclick="switchAgentTab('capture-panel', this)">1. Capture &amp; Bill
+            Mabango</button>
+        <button class="tab" onclick="switchAgentTab('history-panel', this)">2. My Agent Dashboard</button>
+    </div>
+    <div class="container">
+        <!-- TAB 1: MULTI-BANGO & VEHICLE CAPTURE -->
+        <div id="capture-panel" class="panel active">
+            <!-- 1. ACTIVE CUSTOMER DOSSIER -->
+            <div class="card" style="border-left: 4px solid #0284c7;">
+                <div class="section-title">1. Select or Start Customer Bill (Mmiliki wa Bango)</div>
+                <label>Active Customer Dossier (Switch anytime while surveying)</label>
+                <select id="active_dossier_select" onchange="switchCustomerDossier()">
+                    <option value="__NEW__">+ New Business / Taxpayer...</option>
+                </select>
+                <label>Company / Business Name (Mmiliki wa Mabango)</label>
+                <input type="text" id="company_name" placeholder="e.g. SYOVA SEED (T) LTD" oninput="saveDraftMetadata()"
+                    required />
+                <div class="grid-2">
+                    <div>
+                        <label>Contact Person</label>
+                        <input type="text" id="contact_person" placeholder="Manager Name"
+                            oninput="saveDraftMetadata()" />
+                    </div>
+                    <div>
+                        <label>Phone (For ASCERICS SMS)</label>
+                        <input type="tel" id="phone_number" placeholder="07XXXXXXXX" oninput="saveDraftMetadata()"
+                            required />
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <label>TIN Number (9 Digits - Required)</label>
+                        <input type="text" id="tin_number" maxlength="9" placeholder="e.g. 123456789"
+                            oninput="saveDraftMetadata()" required />
+                    </div>
+                    <div>
+                        <label>NIDA Number (20 Digits - Required)</label>
+                        <input type="text" id="nida_number" maxlength="20" placeholder="20-digit NIDA ID"
+                            oninput="saveDraftMetadata()" required />
+                    </div>
+                </div>
+            </div>
+            <!-- 2. SMART GUIDED VIEWFINDER & MEASUREMENT -->
+            <div class="card">
+                <div class="section-title">2. Measure Bango or Branded Vehicle (Feet)</div>
+                <div class="grid-2">
+                    <div>
+                        <label>Asset Type</label>
+                        <select id="asset_category" onchange="toggleVehicleField()">
+                            <option value="BUILDING_SIGN">Building / Rooftop Bango</option>
+                            <option value="VEHICLE_BRANDING">Vehicle / Car Branding</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Tariff Category</label>
+                        <select id="sign_type">
+                            <option value="NILL">NILL - Unlit (7,000/sqft)</option>
+                            <option value="ILL">ILL - Illuminated (10,000/sqft)</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="plate_box" style="display:none;">
+                    <label>Vehicle Plate Number (Namba ya Gari)</label>
+                    <input type="text" id="plate_number" placeholder="e.g. T 452 DGH"
+                        style="text-transform:uppercase;" />
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <label>Identical Qty (Idadi)</label>
+                        <input type="number" id="quantity" value="1" min="1" />
+                    </div>
+                    <div>
+                        <label>Sides (Pande)</label>
+                        <select id="sides">
+                            <option value="1">1 Side</option>
+                            <option value="2">2 Sides</option>
+                            <option value="3">3 Sides</option>
+                            <option value="4">4 Sides</option>
+                        </select>
+                    </div>
+                </div>
+                <label>Specific Street / Building Location</label>
+                <input type="text" id="location_name" placeholder="e.g. ESSO or SOKOINE SHOP" />
+                <!-- SMART GUIDED CAMERA & DISTANCE IN FEET -->
+                <div style="background:#0f172a; color:white; padding:12px; border-radius:10px; margin-top:10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <span style="font-size:12px; font-weight:bold; color:#38bdf8;">SMART AR VIEWFINDER (FEET)</span>
+                        <span id="gyro-readout"
+                            style="font-size:11.5px; background:#1e293b; padding:3px 8px; border-radius:6px;">Tilt: 0° |
+                            Level: OK</span>
+                    </div>
+                    <button type="button" id="openCamBtn" class="btn btn-blue" style="margin-top:0;"
+                        onclick="startGuidedCamera()">Open Smart Guided Camera</button>
+                    <div id="live-cam-box" style="display:none; position:relative; margin-top:8px;">
+                        <video id="liveVideo" autoplay playsinline
+                            style="width:100%; border-radius:8px; display:block;"></video>
+                        <div id="target-reticle"
+                            style="position:absolute; inset:14% 10%; border:3px dashed #eab308; border-radius:10px; pointer-events:none; display:flex; align-items:center; justify-content:center;">
+                            <span style="color:#fef08a; font-size:22px; font-weight:bold;">+</span>
+                        </div>
+                        <div id="guide-banner"
+                            style="position:absolute; bottom:54px; left:10px; right:10px; background:rgba(15,23,42,0.85); color:#fde047; padding:7px 10px; border-radius:6px; font-size:12.5px; font-weight:bold; text-align:center;">
+                            Align bango inside frame &amp; hold steady...</div>
+                        <div class="grid-2" style="margin-top:8px;">
+                            <button type="button" class="btn-sm" style="background:#0369a1; color:white; padding:10px;"
+                                onclick="lockWallBaseByTilt()">1. Aim Wall Base (Auto-Feet)</button>
+                            <button type="button" id="snapGuidedBtn" class="btn-sm"
+                                style="background:#16a34a; color:white; padding:10px;" disabled
+                                onclick="captureGuidedFrame()">2. Capture Locked Bango</button>
+                        </div>
+                    </div>
+                    <div class="grid-2" style="margin-top:8px;">
+                        <div>
+                            <small style="color:#cbd5e1;">Locked Distance (FT)</small>
+                            <input type="number" id="distance_feet" value="35" step="1" min="3"
+                                style="background:#1e293b; color:#38bdf8; border-color:#334155; font-weight:bold;" />
+                        </div>
+                        <div>
+                            <small style="color:#cbd5e1;">Or Footsteps (Hatua)</small>
+                            <input type="number" id="footsteps_input" placeholder="e.g. 12"
+                                oninput="convertStepsToFeet()"
+                                style="background:#1e293b; color:white; border-color:#334155;" />
+                        </div>
+                    </div>
+                    <input type="hidden" id="tilt_degrees" value="0" />
+                </div>
+                <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;"
+                    onchange="loadPhotoToCanvas(event)" />
+                <div id="canvas-wrap">
+                    <p style="font-size:12px; color:#0369a1; margin:6px 0;">
+                        <b>Rooftop Corner Precision:</b> Tap the 4 corners of the bango on the photo (Top-Left,
+                        Top-Right, Bottom-Right, Bottom-Left), or tap Lock Size below.
+                    </p>
+                    <canvas id="photoCanvas"></canvas>
+                    <div style="margin-top:6px;">
+                        <button type="button" class="btn-sm" style="background:#64748b; color:white;"
+                            onclick="resetCorners()">Clear Tapped Corners (0/4)</button>
+                    </div>
+                </div>
+                <button type="button" id="measureBtn" class="btn btn-amber" style="display:none;"
+                    onclick="calculateItemFeet()">Lock Size in Feet (L x W) &amp; Calculate Cost</button>
+                <div id="scanStatus" class="status"></div>
+                <div
+                    style="margin-top:10px; background:#fefce8; border:1px solid #fde047; padding:8px 10px; border-radius:8px;">
+                    <label
+                        style="margin:0; display:flex; align-items:center; gap:8px; font-size:12.5px; color:#854d0e; cursor:pointer;">
+                        <input type="checkbox" id="manual_override_chk" onchange="toggleManualTapeMode()"
+                            style="width:auto; margin:0;" />
+                        Physical Tape / Ruler Override (Use if bango is reachable &amp; camera differs)
+                    </label>
+                </div>
+                <div class="grid-3" style="margin-top:8px;">
+                    <div>
+                        <label>Length (FT)</label>
+                        <input type="number" step="0.01" id="length_ft" readonly oninput="recalcManualCost()" />
+                    </div>
+                    <div>
+                        <label>Width (FT)</label>
+                        <input type="number" step="0.01" id="width_ft" readonly oninput="recalcManualCost()" />
+                    </div>
+                    <div>
+                        <label>Amount (TZS)</label>
+                        <input type="text" id="item_amount" readonly />
+                    </div>
+                </div>
+                <button type="button" id="addToBillBtn" class="btn btn-blue" disabled
+                    onclick="addCurrentItemToBasket()">+ Save Item to This Customer's Bill</button>
+            </div>
+            <!-- 3. CUSTOMER CONSOLIDATED BILL SUMMARY -->
+            <div class="card">
+                <div class="section-title">3. Saved Items for This Customer (<span id="basket-count">0</span> Items)
+                </div>
+                <div id="basket-list" style="color:#64748b; font-size:13px;">No mabango added yet.</div>
+                <details style="margin-top:12px; font-size:13px; color:#475569;">
+                    <summary style="cursor:pointer; font-weight:600;">Optional: Add Prior-Year Unpaid Arrears
+                        (Supervisor Verified)</summary>
+                    <div class="grid-2" style="margin-top:6px;">
+                        <div><label>Outstanding Arrears (TZS)</label><input type="number" id="outstanding_arrears"
+                                value="0" /></div>
+                        <div><label>Arrears Year</label><input type="text" id="arrears_period" value="2025-2026" />
+                        </div>
+                    </div>
+                </details>
+                <button type="button" id="issueNoticeBtn" class="btn btn-green"
+                    onclick="issueConsolidatedNotice()">Issue Consolidated 7-Day Demand Notice &amp; Send SMS</button>
+                <div id="finalStatus" class="status"></div>
+            </div>
+        </div>
+        <!-- TAB 2: AGENT PERSONAL DASHBOARD -->
+        <div id="history-panel" class="panel">
+            <div class="stat-row">
+                <div class="stat-box">
+                    <h4>Notices Issued</h4>
+                    <p id="my-notices-count">0</p>
+                </div>
+                <div class="stat-box" style="border-left-color:#16a34a;">
+                    <h4>Total Billed (TZS)</h4>
+                    <p id="my-billed-total">0</p>
+                </div>
+            </div>
+            <div id="my-work-list"></div>
+        </div>
+    </div>
+    <script>
+        let currentFile = null;
+        let tappedCorners = [];
+        let lastScannedItem = null;
+        let billBasket = [];
+        let deviceLat = null;
+        let deviceLon = null;
+        let mediaStream = null;
+        let currentPitchDeg = 0;
+
+        function authHeaders() {
+            return { 'Authorization': 'Bearer ' + localStorage.getItem('agent_token') };
+        }
+
+        function switchAgentTab(panelId, btn) {
+            document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+            document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); });
+            document.getElementById(panelId).classList.add('active');
+            btn.classList.add('active');
+            if (panelId === 'history-panel') loadMyDashboard();
+        }
+
+        function toggleVehicleField() {
+            const cat = document.getElementById('asset_category').value;
+            document.getElementById('plate_box').style.display = (cat === 'VEHICLE_BRANDING') ? 'block' : 'none';
+        }
+
+        function checkAuth() {
+            const token = localStorage.getItem('agent_token');
+            const user = JSON.parse(localStorage.getItem('agent_user') || '{}');
+            if (token) {
+                if (user.role === 'ENFORCEMENT_OFFICER' || user.role === 'ADMIN_SUPERVISOR') {
+                    localStorage.setItem('auth_token', token);
+                    localStorage.setItem('auth_user', JSON.stringify(user));
+                    window.location.href = '/dashboard/';
+                    return;
+                }
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('agent-header').innerText = 'ASCERICS Agent: ' + (user.agent_code || '');
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const fd = new FormData();
+            fd.append('agent_code', document.getElementById('login-code').value.trim());
+            fd.append('password', document.getElementById('login-pass').value);
+            const res = await fetch('/api/v1/auth/login', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (!res.ok) { document.getElementById('login-err').innerText = data.detail || 'Login failed'; return; }
+            localStorage.setItem('agent_token', data.access_token);
+            localStorage.setItem('agent_user', JSON.stringify(data.user));
+            checkAuth();
+        }
+
+        function logout() {
+            localStorage.removeItem('agent_token');
+            localStorage.removeItem('agent_user');
+            location.reload();
+        }
+
+        function lockRealPhoneGps() {
+            if (!navigator.geolocation) return;
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                deviceLat = pos.coords.latitude;
+                deviceLon = pos.coords.longitude;
+            }, function () {
+                const box = document.getElementById('scanStatus');
+                box.className = 'status err';
+                box.innerText = 'Phone GPS is OFF! Turn ON Location Services so your exact street coordinates (e.g. B.O.T) are recorded.';
+            }, { enableHighAccuracy: true, timeout: 15000 });
+        }
+
+        window.onload = function () {
+            checkAuth();
+            refreshDossierDropdown();
+            lockRealPhoneGps();
+        };
+
+        function convertStepsToFeet() {
+            const steps = parseFloat(document.getElementById('footsteps_input').value || '0');
+            if (steps > 0) {
+                document.getElementById('distance_feet').value = Math.round(steps * 2.8);
+            }
+        }
+
+        async function startGuidedCamera() {
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                try { await DeviceOrientationEvent.requestPermission(); } catch (_) { }
+            }
+            window.addEventListener('deviceorientation', handleDeviceGyro, true);
+            window.addEventListener('deviceorientationabsolute', handleDeviceGyro, true);
+
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1600 } },
+                    audio: false
+                });
+                const video = document.getElementById('liveVideo');
+                video.srcObject = mediaStream;
+                await video.play();
+                document.getElementById('live-cam-box').style.display = 'block';
+                document.getElementById('openCamBtn').style.display = 'none';
+                document.getElementById('snapGuidedBtn').disabled = false;
+            } catch (err) {
+                document.getElementById('cameraInput').click();
+            }
+        }
+
+        function handleDeviceGyro(event) {
+            if (event.beta === null) return;
+            const pitchFromHorizon = Math.round(event.beta - 90);
+            const roll = Math.round(event.gamma || 0);
+            currentPitchDeg = pitchFromHorizon;
+
+            document.getElementById('tilt_degrees').value = Math.abs(pitchFromHorizon);
+            document.getElementById('gyro-readout').innerText = 'Tilt: ' + pitchFromHorizon + '° | Level: ' + (Math.abs(roll) <= 8 ? 'OK' : 'TILTED');
+
+            const reticle = document.getElementById('target-reticle');
+            const banner = document.getElementById('guide-banner');
+            const snapBtn = document.getElementById('snapGuidedBtn');
+
+            if (Math.abs(roll) > 8) {
+                reticle.style.borderColor = '#ef4444';
+                banner.style.color = '#fca5a5';
+                banner.innerText = 'Keep phone level! Straighten tilt (' + roll + '°)';
+                snapBtn.disabled = true;
+            } else {
+                reticle.style.borderColor = '#22c55e';
+                banner.style.color = '#86efac';
+                banner.innerText = 'Phone level & bango aligned! Ready to Capture.';
+                snapBtn.disabled = false;
+            }
+        }
+
+        function lockWallBaseByTilt() {
+            const downwardAngleDeg = Math.abs(currentPitchDeg);
+            const banner = document.getElementById('guide-banner');
+            if (downwardAngleDeg < 3 || downwardAngleDeg > 75) {
+                banner.style.color = '#fde047';
+                banner.innerText = 'Gyro angle 0° — type your Footsteps (Hatua) below, then tap Capture!';
+                document.getElementById('footsteps_input').focus();
+                return;
+            }
+            const distFt = Math.max(5, Math.round(5.2 / Math.tan(downwardAngleDeg * Math.PI / 180)));
+            document.getElementById('distance_feet').value = distFt;
+            banner.style.color = '#86efac';
+            banner.innerText = 'Distance Locked: ' + distFt + ' FT! Now aim at bango & tap Capture.';
+        }
+
+        function captureGuidedFrame() {
+            const video = document.getElementById('liveVideo');
+            const canvas = document.getElementById('photoCanvas');
+            const w = video.videoWidth || 1280;
+            const h = video.videoHeight || 720;
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(function (t) { t.stop(); });
+                mediaStream = null;
+            }
+
+            tappedCorners = [];
+            document.getElementById('live-cam-box').style.display = 'none';
+            document.getElementById('openCamBtn').style.display = 'block';
+            document.getElementById('canvas-wrap').style.display = 'block';
+            document.getElementById('measureBtn').style.display = 'block';
+
+            const statusBox = document.getElementById('scanStatus');
+            statusBox.className = 'status ok';
+            statusBox.innerText = 'Photo captured! Tap the 4 corners of the bango above, then tap Lock Size in Feet.';
+
+            canvas.toBlob(function (blob) {
+                if (blob) {
+                    currentFile = new File([blob], 'guided_bango.jpg', { type: 'image/jpeg' });
+                }
+            }, 'image/jpeg', 0.92);
+        }
+
+        function loadPhotoToCanvas(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            currentFile = file;
+            tappedCorners = [];
+            document.getElementById('canvas-wrap').style.display = 'block';
+            document.getElementById('measureBtn').style.display = 'block';
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.getElementById('photoCanvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    canvas.getContext('2d').drawImage(img, 0, 0);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        let lastTapTime = 0;
+        document.getElementById('photoCanvas').addEventListener('pointerdown', function (e) {
+            e.preventDefault();
+            const now = Date.now();
+            if (now - lastTapTime < 350) return;
+            lastTapTime = now;
+
+            if (tappedCorners.length >= 4) return;
+            const rect = this.getBoundingClientRect();
+            const normX = (e.clientX - rect.left) / rect.width;
+            const normY = (e.clientY - rect.top) / rect.height;
+
+            tappedCorners.push([normX, normY]);
+
+            const ctx = this.getContext('2d');
+            const radius = Math.max(18, this.width * 0.02);
+            const cx = normX * this.width;
+            const cy = normY * this.height;
+
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold ' + Math.round(radius * 1.2) + 'px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(tappedCorners.length), cx, cy);
+
+            document.querySelector('#canvas-wrap button').innerText = 'Clear Tapped Corners (' + tappedCorners.length + '/4)';
+        });
+
+        function resetCorners() {
+            tappedCorners = [];
+            document.querySelector('#canvas-wrap button').innerText = 'Clear Tapped Corners (0/4)';
+            if (currentFile) loadPhotoToCanvas({ target: { files: [currentFile] } });
+        }
+
+        function toggleManualTapeMode() {
+            const isManual = document.getElementById('manual_override_chk').checked;
+            const lenEl = document.getElementById('length_ft');
+            const widEl = document.getElementById('width_ft');
+            lenEl.readOnly = !isManual;
+            widEl.readOnly = !isManual;
+            lenEl.style.background = isManual ? '#ffffff' : '#e2e8f0';
+            widEl.style.background = isManual ? '#ffffff' : '#e2e8f0';
+            if (isManual) {
+                lenEl.placeholder = 'e.g. 2.95';
+                widEl.placeholder = 'e.g. 2.65';
+                lenEl.focus();
+            }
+        }
+
+        function recalcManualCost() {
+            if (!document.getElementById('manual_override_chk').checked) return;
+            const l = parseFloat(document.getElementById('length_ft').value || '0');
+            const w = parseFloat(document.getElementById('width_ft').value || '0');
+            const qty = parseInt(document.getElementById('quantity').value || '1');
+            const sides = parseInt(document.getElementById('sides').value || '1');
+            const rate = (document.getElementById('sign_type').value === 'ILL') ? 10000 : 7000;
+            const sqft = +(l * w * qty * sides).toFixed(2);
+            const amt = Math.round(sqft * rate);
+            document.getElementById('item_amount').value = amt.toLocaleString();
+
+            if (lastScannedItem && l > 0 && w > 0) {
+                lastScannedItem.length_ft = +l.toFixed(2);
+                lastScannedItem.width_ft = +w.toFixed(2);
+                lastScannedItem.area_sqft = sqft;
+                lastScannedItem.amount_tzs = amt;
+                lastScannedItem.measurement_method = 'MANUAL_TAPE_VERIFIED';
+                document.getElementById('addToBillBtn').disabled = false;
+            }
+        }
+
+        async function calculateItemFeet() {
+            if (!currentFile) return;
+            const statusBox = document.getElementById('scanStatus');
+            statusBox.className = 'status ok';
+            statusBox.innerText = 'Locking Feet dimensions & running AI brand scan...';
+
+            const fd = new FormData();
+            fd.append('distance_feet', document.getElementById('distance_feet').value);
+            fd.append('tilt_degrees', document.getElementById('tilt_degrees').value || '0');
+            fd.append('sign_type', document.getElementById('sign_type').value);
+            fd.append('quantity', document.getElementById('quantity').value);
+            fd.append('sides', document.getElementById('sides').value);
+
+            if (tappedCorners.length === 4) {
+                fd.append('manual_corners_json', JSON.stringify(tappedCorners));
+            }
+
+            if (document.getElementById('manual_override_chk').checked) {
+                const ml = parseFloat(document.getElementById('length_ft').value || '0');
+                const mw = parseFloat(document.getElementById('width_ft').value || '0');
+                if (ml > 0 && mw > 0) {
+                    fd.append('manual_length_ft', ml);
+                    fd.append('manual_width_ft', mw);
+                }
+            }
+
+            fd.append('photo', currentFile);
+
+            try {
+                const res = await fetch('/api/v1/signage/scan-item', { method: 'POST', headers: authHeaders(), body: fd });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Measurement failed');
+
+                const m = data.locked_measurement;
+                document.getElementById('length_ft').value = Number(m.length_ft).toFixed(2);
+                document.getElementById('width_ft').value = Number(m.width_ft).toFixed(2);
+                document.getElementById('item_amount').value = Number(m.amount_tzs).toLocaleString();
+
+                const ai = data.ai_extracted_details;
+                if (ai.suggested_business_name && !document.getElementById('company_name').value) {
+                    document.getElementById('company_name').value = ai.suggested_business_name;
+                    saveDraftMetadata();
+                }
+                if (ai.detected_phone_numbers && ai.detected_phone_numbers.length > 0 && !document.getElementById('phone_number').value) {
+                    document.getElementById('phone_number').value = ai.detected_phone_numbers[0];
+                    saveDraftMetadata();
+                }
+
+                lastScannedItem = {
+                    asset_category: document.getElementById('asset_category').value,
+                    plate_number: document.getElementById('plate_number').value.toUpperCase(),
+                    location_name: document.getElementById('location_name').value || 'ARUSHA STREET',
+                    latitude: deviceLat,
+                    longitude: deviceLon,
+                    raw_image_path: data.raw_image_path,
+                    annotated_image_path: data.annotated_image_path,
+                    ...m
+                };
+
+                document.getElementById('addToBillBtn').disabled = false;
+                statusBox.innerText = 'Locked (' + m.measurement_method + '): ' + Number(m.length_ft).toFixed(2) + 'ft x ' + Number(m.width_ft).toFixed(2) + 'ft (' + m.area_sqft + ' sq.ft) = ' + Number(m.amount_tzs).toLocaleString() + ' TZS';
+            } catch (err) {
+                statusBox.className = 'status err';
+                statusBox.innerText = err.message;
+            }
+        }
+
+        function getDossiers() {
+            return JSON.parse(localStorage.getItem('ascerics_dossiers') || '{}');
+        }
+
+        function saveDossiers(dossiers) {
+            localStorage.setItem('ascerics_dossiers', JSON.stringify(dossiers));
+            refreshDossierDropdown();
+        }
+
+        function refreshDossierDropdown() {
+            const dossiers = getDossiers();
+            const sel = document.getElementById('active_dossier_select');
+            if (!sel) return;
+            const currentVal = sel.value;
+            let opts = '<option value="__NEW__">+ New Business / Taxpayer...</option>';
+            Object.keys(dossiers).forEach(function (key) {
+                const d = dossiers[key];
+                opts += '<option value="' + key + '">' + d.company_name + ' (' + d.items.length + ' items saved)</option>';
+            });
+            sel.innerHTML = opts;
+            if (dossiers[currentVal]) sel.value = currentVal;
+        }
+
+        function saveDraftMetadata() {
+            const company = document.getElementById('company_name').value.trim();
+            if (!company) return;
+            const key = company.toUpperCase();
+            const dossiers = getDossiers();
+            if (!dossiers[key]) {
+                dossiers[key] = { company_name: company, contact_person: '', phone_number: '', tin_number: '', nida_number: '', items: [] };
+            }
+            dossiers[key].company_name = company;
+            dossiers[key].contact_person = document.getElementById('contact_person').value.trim();
+            dossiers[key].phone_number = document.getElementById('phone_number').value.trim();
+            dossiers[key].tin_number = document.getElementById('tin_number').value.trim();
+            dossiers[key].nida_number = document.getElementById('nida_number').value.trim();
+            dossiers[key].items = billBasket;
+            saveDossiers(dossiers);
+            document.getElementById('active_dossier_select').value = key;
+        }
+
+        function switchCustomerDossier() {
+            const key = document.getElementById('active_dossier_select').value;
+            if (key === '__NEW__') {
+                document.getElementById('company_name').value = '';
+                document.getElementById('contact_person').value = '';
+                document.getElementById('phone_number').value = '';
+                document.getElementById('tin_number').value = '';
+                document.getElementById('nida_number').value = '';
+                billBasket = [];
+                renderBasket();
+                return;
+            }
+            const d = getDossiers()[key];
+            if (!d) return;
+            document.getElementById('company_name').value = d.company_name || '';
+            document.getElementById('contact_person').value = d.contact_person || '';
+            document.getElementById('phone_number').value = d.phone_number || '';
+            document.getElementById('tin_number').value = d.tin_number || '';
+            document.getElementById('nida_number').value = d.nida_number || '';
+            billBasket = d.items || [];
+            renderBasket();
+        }
+
+        function addCurrentItemToBasket() {
+            if (deviceLat === null || deviceLon === null) {
+                lockRealPhoneGps();
+                alert('Please turn ON your phone Location (GPS) first so exact street coordinates are locked.');
+                return;
+            }
+
+            if (!lastScannedItem) return;
+            lastScannedItem.location_name = document.getElementById('location_name').value || lastScannedItem.location_name;
+            lastScannedItem.plate_number = document.getElementById('plate_number').value.toUpperCase();
+            billBasket.push(lastScannedItem);
+            lastScannedItem = null;
+            document.getElementById('addToBillBtn').disabled = true;
+            document.getElementById('location_name').value = '';
+            document.getElementById('plate_number').value = '';
+            saveDraftMetadata();
+            renderBasket();
+        }
+
+        function removeBasketItem(idx) {
+            billBasket.splice(idx, 1);
+            saveDraftMetadata();
+            renderBasket();
+        }
+
+        function renderBasket() {
+            document.getElementById('basket-count').innerText = billBasket.length;
+            const list = document.getElementById('basket-list');
+            if (billBasket.length === 0) {
+                list.innerHTML = 'No mabango added yet.';
+                return;
+            }
+            let html = '';
+            for (let i = 0; i < billBasket.length; i++) {
+                const it = billBasket[i];
+                const tag = it.asset_category === 'VEHICLE_BRANDING' ? ' [GARI: ' + it.plate_number + ']' : '';
+                html += '<div class="basket-item"><div><b>' + it.location_name + tag + '</b><br/>' +
+                    it.sign_type + ' • ' + it.length_ft + 'ft x ' + it.width_ft + 'ft (Qty ' + it.quantity + ', Side ' + it.sides + ')<br/>' +
+                    '<b>' + it.amount_tzs.toLocaleString() + ' TZS</b></div>' +
+                    '<button class="btn-sm" style="background:#dc2626;color:white;" onclick="removeBasketItem(' + i + ')">X</button></div>';
+            }
+            list.innerHTML = html;
+        }
+
+        async function issueConsolidatedNotice() {
+            const statusBox = document.getElementById('finalStatus');
+            if (billBasket.length === 0) {
+                statusBox.className = 'status err';
+                statusBox.innerText = 'Add at least one bango to the bill basket first.';
+                return;
+            }
+
+            const company = document.getElementById('company_name').value.trim();
+            const phone = document.getElementById('phone_number').value.trim().replace(/[\s\-]/g, '');
+            const tin = document.getElementById('tin_number').value.trim().replace(/[\s\-]/g, '');
+            const nida = document.getElementById('nida_number').value.trim().replace(/[\s\-]/g, '');
+
+            if (!company || !phone || !tin || !nida) {
+                statusBox.className = 'status err';
+                statusBox.innerText = 'Company Name, Phone Number, TIN, and NIDA are all required fields.';
+                return;
+            }
+            if (!/^(0[67]\d{8}|255[67]\d{8})$/.test(phone)) {
+                statusBox.className = 'status err';
+                statusBox.innerText = 'Enter a valid Tanzanian Phone Number (e.g. 0712345678).';
+                return;
+            }
+            if (!/^\d{9}$/.test(tin)) {
+                statusBox.className = 'status err';
+                statusBox.innerText = 'Invalid TIN: Must be exactly 9 digits (e.g. 123456789).';
+                return;
+            }
+            if (!/^\d{20}$/.test(nida)) {
+                statusBox.className = 'status err';
+                statusBox.innerText = 'Invalid NIDA: Must be exactly 20 digits.';
+                return;
+            }
+
+            const fd = new FormData();
+            fd.append('company_name', company);
+            fd.append('contact_person', document.getElementById('contact_person').value.trim());
+            fd.append('phone_number', phone);
+            fd.append('tin_number', tin);
+            fd.append('nida_number', nida);
+            fd.append('outstanding_arrears_tzs', document.getElementById('outstanding_arrears').value || '0');
+            fd.append('arrears_period', document.getElementById('arrears_period').value || '2025-2026');
+            fd.append('items_json', JSON.stringify(billBasket));
+
+            try {
+                const res = await fetch('/api/v1/notices/generate-consolidated', { method: 'POST', headers: authHeaders(), body: fd });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Failed to issue notice');
+
+                const dossiers = getDossiers();
+                delete dossiers[company.toUpperCase()];
+                saveDossiers(dossiers);
+
+                statusBox.className = 'status ok';
+                statusBox.innerHTML =
+                    '<strong>Consolidated 7-Day Demand Notice Issued!</strong><br/>' +
+                    'Ref No: <b>' + data.reference_number + '</b><br/>' +
+                    'Total Payable: <b>' + data.total_payable_tzs.toLocaleString() + ' TZS</b><br/>' +
+                    'SMS Sent via Sender ID: <b>ASCERICS</b><br/>' +
+                    '<a href="' + data.pdf_url + '" target="_blank" style="color:#1d4ed8;font-weight:bold;">Download Official Arusha City PDF</a>';
+
+                billBasket = [];
+                renderBasket();
+            } catch (err) {
+                statusBox.className = 'status err';
+                statusBox.innerText = err.message;
+            }
+        }
+
+        async function loadMyDashboard() {
+            const res = await fetch('/api/v1/agent/my-work', { headers: authHeaders() });
+            const rows = await res.json();
+            let sum = 0;
+            let html = '';
+            for (let i = 0; i < rows.length; i++) {
+                const r = rows[i];
+                sum += parseFloat(r.total_payable_tzs || 0);
+                const safeRef = r.reference_number.replace(/\//g, '_');
+                const statusCls = r.status === 'PAID' ? 'b-paid' : (r.status === 'OVERDUE' ? 'b-overdue' : 'b-pending');
+                html += '<div class="history-item">' +
+                    '<div class="h-top">' +
+                    '<div><div class="h-company">' + r.company_name + '</div><div class="h-ref">' + r.reference_number + '</div></div>' +
+                    '<span class="badge ' + statusCls + '">' + r.status + '</span>' +
+                    '</div>' +
+                    '<div class="h-row"><span>Items Billed</span><strong>' + r.item_count + ' item(s)</strong></div>' +
+                    '<div class="h-row"><span>Total Payable</span><strong>' + parseFloat(r.total_payable_tzs).toLocaleString() + ' TZS</strong></div>' +
+                    '<div class="h-row"><span>TAUSI Control No.</span><strong>' + (r.tausi_control_number || 'Pending TAUSI') + '</strong></div>' +
+                    '<a class="pdf-link" href="/static/notices/Demand_Notice_' + safeRef + '.pdf" target="_blank">View Official 7-Day Notice PDF &rarr;</a>' +
+                    '</div>';
+            }
+            document.getElementById('my-notices-count').innerText = rows.length;
+            document.getElementById('my-billed-total').innerText = sum.toLocaleString();
+            document.getElementById('my-work-list').innerHTML = html || '<p style="color:#64748b; text-align:center;">No notices issued yet.</p>';
+        }
+        checkAuth();
+    </script>
+</body>
+
+</html>
